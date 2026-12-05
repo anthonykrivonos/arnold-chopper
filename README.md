@@ -41,10 +41,12 @@ You need macOS 12 or later and a music app that loads Audio Unit instruments, su
 ## Record or export
 
 - **Record into GarageBand:** Arm the instrument track and play a MIDI keyboard or Musical Typing. GarageBand doesn’t record clicks or notes played directly inside the plug-in window.
-- **Record inside Arnold Chopper:** Click **Record**, play the keys or drum pads, then click **Stop**. Drag the take onto your instrument track to edit it as MIDI. With the project playing, notes follow its timing. **Quantize** snaps them to sixteenths on export. MIDI files are also saved in `Music/Chipmunk Soul/MIDI`.
+- **Record inside Arnold Chopper:** Click **Record**, play the keys or drum pads, then click **Stop**. Drag the take onto your instrument track to edit it as MIDI. If you recorded while the project was playing, drop the take on the bar where you played the first note to line it up again. **Quantize** snaps notes to sixteenths on export. Clicking or dragging the take writes a MIDI file to `Music/Chipmunk Soul/MIDI`; pressing Stop alone doesn’t save a file.
 - **Export audio:** Drag a numbered key out of the plug-in to export that chop as a WAV. A copy stays in `Music/Chipmunk Soul/Chops`.
 
 ## Where your files go
+
+Arnold Chopper loads up to the first 12 minutes of a recording. To chop a section later in a long mix, trim a copy to that section before importing it.
 
 Projects remember the song’s path, your chops, and your settings. If you move the imported copy, use **Load Song** to find it again. You can import several songs at once; the first one opens. Importing the same file again reuses the copy. If the plug-in can’t read the original folder, it may ask for permission to let Finder copy the song. You can also copy it into `Music/Chipmunk Soul` yourself.
 

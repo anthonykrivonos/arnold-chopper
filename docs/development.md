@@ -22,7 +22,7 @@ For a public stable release, set `APP_IDENTITY` and `INSTALLER_IDENTITY` to the 
 
 ## How the sampler picks a section
 
-Arnold Chopper looks for a sung phrase whose chords and melody repeat, ignoring changes of key. It offers occurrences of that hook first, earliest first. For other suggestions it weighs singing (using macOS Sound Analysis), repetition, tone, drum level and loudness. The first vocal entrance gets extra weight. A loop starts half a bar before the voice to catch the singer’s pickup.
+Arnold Chopper looks for a sung phrase whose chords and melody repeat, ignoring changes of key. It offers occurrences of that hook first, earliest first. For other suggestions it weighs singing (using macOS Sound Analysis), repetition, tone, drum level and loudness. The first vocal entrance gets extra weight. The search adjusts suggested starts near vocal entrances and estimated half-bar boundaries so a chop can include the singer’s pickup.
 
 ## Screenshots
 
