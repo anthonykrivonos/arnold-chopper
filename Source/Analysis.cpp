@@ -403,7 +403,7 @@ Sample* LoadSample(const std::string& path, std::string& error)
 		if (fd < 0 && (errno == EPERM || errno == EACCES)) {
 			error = "macOS won't let plug-ins read that folder. Use Import to copy the song into Music > Chipmunk Soul";
 		} else {
-			error = "Can't open that file (is it an audio file?)";
+			error = "Couldn't open this file. Choose an audio file to chop.";
 		}
 		if (fd >= 0) {
 			close(fd);
@@ -453,7 +453,7 @@ Sample* LoadSample(const std::string& path, std::string& error)
 		err = ExtAudioFileRead(file, &frames, abl);
 		if (err != noErr) {
 			ExtAudioFileDispose(file);
-			error = "Error while decoding the file";
+			error = "Couldn't read the audio in this file";
 			return nullptr;
 		}
 		if (frames == 0) {

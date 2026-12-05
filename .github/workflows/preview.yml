@@ -1,0 +1,45 @@
+name: Package a Mac preview
+on:
+  push:
+    tags: ['v*-preview.*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match the tag to the plug-in version
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)
+          [[ "$GITHUB_REF_NAME" == "v$version-preview."* ]]
+      - run: Tools/package.sh
+      - name: Test the packaged instrument
+        run: |
+          pkg=$(find build/packages -name '*.pkg')
+          installer -pkg "$pkg" -target CurrentUserHomeDirectory
+          for attempt in {1..20}; do
+            if auval -a 2>/dev/null | grep 'aumu Cmsl Antz' >/dev/null; then break; fi
+            sleep 2
+          done
+          auval -v aumu Cmsl Antz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: build/packages/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer
+          path: packages
+      - name: Publish unsigned preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" packages/* --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "Arnold Chopper ${GITHUB_REF_NAME#v} (unsigned Mac preview)" --notes 'A Mac installer for GarageBand, Logic Pro, and other Audio Unit hosts. One download covers Apple silicon and Intel (macOS 12 or later). Quit your music app, download the .pkg under Assets, and reopen your app after installation. This preview is unsigned and not notarized. If macOS blocks installation, keep your security settings on and wait for a signed release. See the README for your first chop.'

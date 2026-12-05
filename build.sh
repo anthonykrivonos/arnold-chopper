@@ -6,7 +6,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SDK=AudioUnitSDK
-[ -d "$SDK" ] || git clone --depth 1 https://github.com/apple/AudioUnitSDK.git "$SDK"
+SDK_REV=bd98b31feff57a15989fcfab4cd86dc63382b1ac
+if [ ! -d "$SDK" ]; then
+	git init -q "$SDK"
+	git -C "$SDK" fetch --depth 1 https://github.com/apple/AudioUnitSDK.git "$SDK_REV"
+	git -C "$SDK" checkout -q --detach FETCH_HEAD
+fi
+[ "$(git -C "$SDK" rev-parse HEAD)" = "$SDK_REV" ] || { echo 'AudioUnitSDK revision differs; move that folder aside and rebuild.' >&2; exit 1; }
 
 OUT=build
 BUNDLE="$OUT/ArnoldChopper.component"
@@ -32,6 +38,9 @@ clang++ -bundle "${FLAGS[@]}" "${objs[@]}" -o "$BUNDLE/Contents/MacOS/ArnoldChop
 	-framework CoreMIDI -framework Accelerate -framework AppKit -framework UniformTypeIdentifiers \
 	-framework SoundAnalysis -framework CoreMedia
 
+mkdir -p "$BUNDLE/Contents/Resources"
+cp LICENSE "$BUNDLE/Contents/Resources/LICENSE.txt"
+cp "$SDK/LICENSE.txt" "$BUNDLE/Contents/Resources/AudioUnitSDK-LICENSE.txt"
 cp Resources/Info.plist "$BUNDLE/Contents/Info.plist"
 codesign --force --sign - "$BUNDLE"
 echo "Built $BUNDLE"

@@ -614,7 +614,7 @@ static const CGFloat kViewHeight = 850;
 	StrokeRounded(main, 10, kRule());
 
 	if (_frames == 0) {
-		DrawCentered(_emptyMessage ?: @"Drop a song here, or click Load Song", main, TextAttrs(15, kMuted(), NSFontWeightMedium));
+		DrawCentered(_emptyMessage ?: @"Drop a song here, or click Import", main, TextAttrs(15, kMuted(), NSFontWeightMedium));
 		DrawCentered(@"Whole song", nav, TextAttrs(11, kMuted()));
 		return;
 	}
@@ -1208,7 +1208,7 @@ static NSURL* ImportSong(NSURL* src, NSString** error)
 		[src stopAccessingSecurityScopedResource];
 	}
 	if (!ok && error) {
-		*error = [NSString stringWithFormat:@"Couldn't copy %@. Move it into Music > Chipmunk Soul in Finder", src.lastPathComponent];
+		*error = [NSString stringWithFormat:@"Couldn't import %@. In Finder, copy it to Music > Chipmunk Soul, then click Load Song.", src.lastPathComponent];
 	}
 	return ok ? dest : nil;
 }
@@ -1754,7 +1754,7 @@ static void EventListenerProc(void* refCon, void* object, const AudioUnitEvent* 
 	_sensitivity.defaultValue = 50;
 	_sensitivity.integerSteps = YES;
 	_sensitivity.valueText = ^(float v) { return [NSString stringWithFormat:@"%.0f%%", v]; };
-	_sensitivity.toolTip = @"Transients mode: higher means more, smaller hits become chops.";
+	_sensitivity.toolTip = @"Turn this up to put chop markers on quieter hits too.";
 	__weak ChipmunkSoulView_v1* weakSelf = self;
 	_sensitivity.onGesture = ^(BOOL begin) {
 		if (!begin) {
@@ -1772,11 +1772,11 @@ static void EventListenerProc(void* refCon, void* object, const AudioUnitEvent* 
 	_modeButtons[1].toolTip = @"Detect the tempo and cut on every beat.";
 	_modeButtons[2].toolTip = @"Equal slices, one per beat.";
 	ChipmunkSoulButton_v1* best = [self button:@"Best Part" kind:CSButtonSecondary frame:NSZeroRect action:@selector(bestPart:)];
-	best.toolTip = @"Scan the whole song and chop its best part: the hook, sung and repeated.";
+	best.toolTip = @"Look for a recurring vocal hook and chop the first suggested section.";
 	ChipmunkSoulButton_v1* prev = [self button:@"Prev Idea" kind:CSButtonSecondary frame:NSZeroRect action:@selector(prevIdea:)];
 	prev.toolTip = @"Go back to the previous part of the song.";
 	ChipmunkSoulButton_v1* next = [self button:@"Next Idea" kind:CSButtonSecondary frame:NSZeroRect action:@selector(nextIdea:)];
-	next.toolTip = @"Try the next-best part of the song.";
+	next.toolTip = @"Chop another suggested section.";
 	ChipmunkSoulButton_v1* reset = [self button:@"Reset" kind:CSButtonSecondary frame:NSZeroRect action:@selector(chopSettingsChanged:)];
 	reset.toolTip = @"Throw away your marker edits and chop this section again.";
 	const std::vector<CGFloat> actionWidths = { 86, 84, 84, 62 }, modeWidths = { 92, 62, 58 };
@@ -2058,9 +2058,9 @@ static void EventListenerProc(void* refCon, void* object, const AudioUnitEvent* 
 			++_takeNumber;
 			_clip.text = [NSString stringWithFormat:@"Take %d · %d notes", _takeNumber, notes];
 			_clip.ready = YES;
-			_statusLabel.stringValue = @"Drag the take onto your track to drop it in as MIDI";
+			_statusLabel.stringValue = @"Drag your take onto the instrument track to add the MIDI notes.";
 		} else {
-			_statusLabel.stringValue = @"Nothing was played, so there's no take";
+			_statusLabel.stringValue = @"No notes recorded. Press Record and play a few keys.";
 		}
 		_statusLabel.textColor = kMuted();
 		_clip.needsDisplay = YES;
@@ -2648,7 +2648,7 @@ static void EventListenerProc(void* refCon, void* object, const AudioUnitEvent* 
 	if (_lastStatus.length == 0 && _pads.count > 0) {
 		if (_chop.autoPick >= 0 && _picks > 0 && _sampleRate > 0) {
 			auto mmss = [](double t) { return [NSString stringWithFormat:@"%d:%02d", int(t) / 60, int(t) % 60]; };
-			_statusLabel.stringValue = [NSString stringWithFormat:@"Best part #%d of %d (%@–%@), chopped into %d slices",
+			_statusLabel.stringValue = [NSString stringWithFormat:@"Idea %d of %d (%@–%@): %d slices",
 												 _chop.autoPick + 1, _picks, mmss(_chop.regionStart / _sampleRate),
 												 mmss(_chop.regionEnd / _sampleRate), _pads.count];
 		} else {
@@ -2783,7 +2783,7 @@ static void EventListenerProc(void* refCon, void* object, const AudioUnitEvent* 
 	panel.allowedContentTypes = @[ UTTypeAudio, UTTypeAudiovisualContent ];
 	panel.allowsMultipleSelection = YES;
 	panel.prompt = @"Import";
-	panel.message = @"Pick songs to copy into Music > Chipmunk Soul (the first one is loaded)";
+	panel.message = @"Choose songs to copy to Music > Chipmunk Soul. The first one opens now.";
 	panel.directoryURL = [NSFileManager.defaultManager URLsForDirectory:NSDownloadsDirectory inDomains:NSUserDomainMask].firstObject;
 	__weak ChipmunkSoulView_v1* weakSelf = self;
 	void (^done)(NSModalResponse) = ^(NSModalResponse r) {
@@ -2825,7 +2825,7 @@ static void EventListenerProc(void* refCon, void* object, const AudioUnitEvent* 
 			if (imported.count) {
 				[strong loadPath:imported.firstObject.path];
 			} else {
-				strong->_statusLabel.stringValue = error ?: @"Couldn't import that";
+				strong->_statusLabel.stringValue = error ?: @"Couldn't import this song. Try copying it to Music > Chipmunk Soul in Finder.";
 				strong->_statusLabel.textColor = kError();
 			}
 		});
